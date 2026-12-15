@@ -216,7 +216,7 @@ exists (Shuffles for Snowshoes is live through 2027-01-21), and whether
 - **How to finish M7 (the Resend audience).** Do not use the dashboard CSV
   import the spec describes. The spreadsheet was imported instead with one
   generated SQL statement, `insert ... on conflict (email) do nothing`, run via
-  `supabase db query --linked -f`, after a rehearsal inside `begin; ...;
+  `supabase db query --remote -f`, after a rehearsal inside `begin; ...;
   rollback;`. That approach normalizes emails exactly like
   `lib/subscriber-rules.ts`, merges duplicates, is all-or-nothing, and never
   modifies an existing subscriber, so it cannot resurrect anyone who
@@ -276,7 +276,10 @@ the magic link. Failing that, delete the user in the dashboard and re-invite.
 to the email *provider* toggle, not signups, and setting it false disables
 sign-in entirely (magic links return 422). To close signups while keeping
 login: `[auth] enable_signup = false` globally, plus `shouldCreateUser: false`
-in the app. There is a warning comment at that line.
+in the app. There is a warning comment at that line. Supabase CLI v4 drops the
+old key name: rename `[auth.email] enable_signup = true` to
+`[auth.email] enabled = true`, keeping it `true`. The global
+`[auth] enable_signup = false` is the one that keeps signups closed.
 
 **`requireAdmin()` must be called inside every admin server action.** The
 layout check only protects rendering; actions are directly invokable by POST.
@@ -307,12 +310,12 @@ them and returns 200. Expect them in the Resend webhook log; they are not a
 fault.
 
 **The Supabase connector records migrations under its own timestamp.** When a
-migration is applied through the connector instead of `supabase db push`, the
+migration is applied through the connector instead of `supabase db push --remote`, the
 remote history gets a different version than the local filename. The remote
 version then has no local file, and `supabase db push` refuses to run until they
 match. Fix by renaming the local file to the remote version (commits `68f13a9`
 and the event_theme rename both did this). Check with
-`supabase migration list --linked`.
+`supabase migration list --remote`.
 
 **End sessions with `/close-out`.** The project skill at
 `.claude/skills/close-out/SKILL.md` audits git, PR, deploy, migrations, and docs
@@ -346,6 +349,16 @@ value that fails with "Invalid API key". Pass `--reveal`.
 **Auth config deploys with `supabase config push`**, and the whole `[auth]`
 section applies atomically. Export `RESEND_API_KEY` first, since
 `config.toml` references it for SMTP.
+
+**Supabase CLI 3.x (installed 2026-12-14) targets the local stack by default.**
+Pass `--remote` to reach production: `supabase db push --remote`,
+`supabase db query --remote`, `supabase migration list --remote`. A bare
+`supabase db push` aims at a local Docker database and fails if none is
+running. `--linked` still works but is deprecated and goes away in v4.
+`config push` is remote-only and needs no flag. CLI 3.x also renamed
+`[inbucket]` to `[local_smtp]` in `config.toml` (done in PR #21). It warns that
+`[auth.email] enable_signup` and `[auth.sms] enable_signup` are deprecated in
+favor of `enabled`; see the warning about that key above before renaming it.
 
 ## Verification notes
 
