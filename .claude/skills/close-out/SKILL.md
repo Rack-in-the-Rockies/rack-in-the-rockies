@@ -125,24 +125,32 @@ Ask: would a cold session next week understand what changed and why?
 - User-facing copy added this session must follow the copy style rule in
   `AGENTS.md` (no em or en dashes). Grep the diff for them.
 
-## Phase 4: Decisions only the user can make
+## Phase 4: Decisions and actions only the user can handle
 
-Collect everything that needs the user. Typical ones: merge this PR or not,
-open a PR, discard vs keep an uncommitted experiment, apply a migration to
-production, send a reply to a customer, follow up on an open offer, whether to
-document something.
+Collect everything that needs the user, split into two kinds:
 
-For **each** decision, present it like this:
+- **Decisions**: the user picks an option and you carry it out. Typical ones:
+  merge this PR or not, open a PR, discard vs keep an uncommitted experiment,
+  apply a migration to production, send a reply to a customer, whether to
+  document something.
+- **Actions**: things only the user can do themselves, such as merging a PR
+  your session cannot merge, a dashboard setting, a sign-in, or a physical
+  step. Give the exact steps or command.
+
+Number items continuously across both kinds (Decisions 1-3, Actions 4-5) so
+the user can answer like `1A, 2B, 4 done`. Present each like this:
 
 ```
-### Decision N: <short question>
+N. <short bold question or task>
 Why it matters: <one or two sentences, including what happens if ignored>
-Options:
   A. <option> - <consequence>
   B. <option> - <consequence>
   C. <option> - <consequence> (only if real)
 Recommendation: <letter>, because <reason>.
 ```
+
+Options are always a lettered list, one per line, never inline with slashes.
+An action with only one sensible path gets numbered steps instead of options.
 
 Rules:
 - Recommend exactly one option and say why. Do not hedge.
@@ -173,6 +181,8 @@ Keep it short and scannable. Use this structure:
 ```
 ## Close-out
 
+**<Verdict line: exactly one of the two lines below>**
+
 **What this session did**
 - <one line per request, with outcome>
 
@@ -191,25 +201,33 @@ Keep it short and scannable. Use this structure:
 - <what you did just now, if anything>
 
 **Decisions for you**
-<decision blocks from phase 4, or "None.">
+<numbered items from phase 4; omit this heading if there are none>
 
-**Verdict**
+**Actions for you**
+<numbered items from phase 4; omit this heading if there are none>
 ```
 
-The verdict is one of exactly three, worded plainly:
+The verdict goes first and is exactly one of these two lines:
 
-- **Ready to archive.** Everything is saved where it belongs and nothing is
-  waiting on you. Only say this if every row above is done or n.a. and you
-  verified each one with a tool this turn.
-- **Ready to archive once you decide N.** Nothing will be lost, but the listed
-  decisions are open. Say what happens to each if they archive anyway.
-- **Not ready to archive.** Name the specific thing that would be lost or
-  broken (for example "3 commits exist only in this container") and what it
-  takes to fix it.
+- **Clear to archive.** Everything is saved where it belongs and there are
+  zero decisions and zero actions. Only say this if every row above is done or
+  n.a. and you verified each one with a tool this turn.
+- **Not clear to archive.** followed by the count, for example "2 decisions
+  and 1 action below." Use this whenever anything is open. If archiving now
+  would lose or break something (for example "3 commits exist only in this
+  container"), say so inside that item.
+
+Banned: any conditional or half-clear phrasing, such as "ready to archive once
+you decide", "clear to archive after item 2", "you can archive when...", or
+pairing an all-clear with a trailing question. There is no third state.
+
+After the user answers, carry out their picks, re-verify, and give a fresh
+verdict line. Only say **Clear to archive.** when that re-check finds nothing
+open.
 
 If something could not be checked (a tool was unavailable, a connector failed),
-say so in the table and do not give the first verdict. "I could not verify X"
-is better than a false all-clear.
+say so in the table and give **Not clear to archive.**, with that check as an
+action. "I could not verify X" is better than a false all-clear.
 
 Write the report in plain language. Use links for PRs (full GitHub URL) and
 `file:line` for code. No em or en dashes.
